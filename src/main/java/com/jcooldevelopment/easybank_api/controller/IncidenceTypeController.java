@@ -65,7 +65,9 @@ public class IncidenceTypeController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Apiresponse<Void>> deleteMessage(@PathVariable @Positive int id) {
+    public ResponseEntity<Apiresponse<Void>> deleteMessage(
+        @Valid @PathVariable @Positive(message = "Id must have a value greater than 0.") int id
+    ) {
         this.incidenceTypeService.delete(id);
         return ResponseEntity.status(HttpStatus.OK).body(new Apiresponse<Void>("Incidence type deleted.", null));
     }

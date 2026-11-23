@@ -33,6 +33,8 @@ import com.jcooldevelopment.easybank_api.contracts.entity.IncidenceType;
 import com.jcooldevelopment.easybank_api.dto.IncidenceType.IncidenceTypeDto;
 import com.jcooldevelopment.easybank_api.repository.IncidenceTypeRepository;
 
+import jakarta.validation.ConstraintViolationException;
+
 @SpringBootTest 
 @ActiveProfiles("test")
 @AutoConfigureMockMvc
@@ -640,15 +642,19 @@ public class IncidenceTypeTest {
             .exchange();
 
         assertThat(result.getMvcResult().getResponse().getStatus()).isEqualTo(422);
+        assertThat(result.getMvcResult().getResolvedException()).isInstanceOf(ConstraintViolationException.class);
 
         String jsonresponse = result.getMvcResult().getResponse().getContentAsString();
-        ProblemDetail apiresponse = this.objectMapper.readValue(jsonresponse, new TypeReference<ProblemDetail>(){});
+        CustomProblemDetail apiresponse = this.objectMapper.readValue(jsonresponse, new TypeReference<CustomProblemDetail>(){});
 
         assertThat(apiresponse.getStatus()).isEqualTo(422);
-        assertThat(apiresponse.getTitle()).isEqualTo("Invalid path variable");
+        assertThat(apiresponse.getTitle()).isEqualTo("Params not valid");
         assertThat(apiresponse.getType()).isEqualTo(URI.create("https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/422"));
-        assertThat(apiresponse.getDetail()).isEqualTo("Path variable has no correct format.");
-    
+        assertThat(apiresponse.getDetail()).isEqualTo("One or more params are wrong.");
+        assertThat(apiresponse.getTimestamp()).isNotNull();
+        assertThat(apiresponse.getErrors()).hasSize(1);
+        assertThat(apiresponse.getErrors()).hasFieldOrProperty("id");
+        assertThat(apiresponse.getErrors().get("id")).isEqualTo("Id must have a value greater than 0.");
     }
 
 }

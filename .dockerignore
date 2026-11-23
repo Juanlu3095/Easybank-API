@@ -1,0 +1,6 @@
+/target
+/src/test
+.vscode
+.gitignore
+.gitattributes
+README.md

@@ -20,3 +20,8 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxYkpMdlVYVnA4IiwiaWF0IjoxN
 GET http://localhost:8080/api/incidencetype
 Content-Type: application/json
 Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxYkpMdlVYVnA4IiwiaWF0IjoxNzkxODEyMjc3LCJleHAiOjE3OTE4MTQwNzd9.8AzRLuVb6ecZnlAEfDR7BcthBPs2WyKtV-0pJ8iD_lM
+
+### Delete an incidence type
+DELETE http://localhost:8080/api/incidencetype/-1
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxYkpMdlVYVnA4IiwiaWF0IjoxNzk1NDYyMjMxLCJleHAiOjE3OTU0NjQwMzF9.vQT-0g-2kxzhcuQv5zCOJlkwSqEmB1KzvNBxBRYus3M

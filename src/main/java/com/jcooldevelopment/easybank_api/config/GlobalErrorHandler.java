@@ -3,7 +3,6 @@ package com.jcooldevelopment.easybank_api.config;
 import java.net.URI;
 import java.time.LocalDateTime;
 import java.util.HashMap;
-import java.util.HashSet;
 
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
@@ -314,16 +313,18 @@ public class GlobalErrorHandler {
     // Exception for RequestParams in controllers, which is a 422 error
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<ProblemDetail> handleConstraintViolationException (ConstraintViolationException exception) {
-        HashSet<String> errors = new HashSet<>();
+        HashMap<String, String> errors = new HashMap<>();
         for (ConstraintViolation<?> error: exception.getConstraintViolations()) {
-            errors.add(error.getMessage());
+            errors.put(exception.getConstraintViolations().iterator().next().getPropertyPath().toString().split("\\.")[1],
+              error.getMessage()
+            );
         }
-        
-        ProblemDetail problemDetails = ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT,
-            "One or more params are wrong.");
+        CustomProblemDetail problemDetails = new CustomProblemDetail();
+        problemDetails.setStatus(HttpStatus.UNPROCESSABLE_CONTENT);
+        problemDetails.setDetail("One or more params are wrong.");
         problemDetails.setType(URI.create("https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/422"));
-        problemDetails.setTitle("Request params not valid");
-        problemDetails.setProperty("timestamp", LocalDateTime.now().toString());
+        problemDetails.setTitle("Params not valid"); // It can be request params (?id=0) or path variable
+        problemDetails.setTimestamp(LocalDateTime.now());
         problemDetails.setProperty("errors", errors);
 
         return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT).body(problemDetails);
