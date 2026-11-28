@@ -32,7 +32,7 @@ import com.jcooldevelopment.easybank_api.dto.AccountType.AccountTypeDto;
 import com.jcooldevelopment.easybank_api.repository.AccountTypeRepository;
 
 @SpringBootTest 
-@ActiveProfiles("test")
+// @ActiveProfiles("test")
 @AutoConfigureMockMvc
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public class AccountTypeTest {

@@ -36,7 +36,7 @@ import com.jcooldevelopment.easybank_api.repository.IncidenceTypeRepository;
 import jakarta.validation.ConstraintViolationException;
 
 @SpringBootTest 
-@ActiveProfiles("test")
+// @ActiveProfiles("test")
 @AutoConfigureMockMvc
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public class IncidenceTypeTest {

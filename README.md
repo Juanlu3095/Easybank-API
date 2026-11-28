@@ -61,6 +61,15 @@ mvnw test -Dtest=MessageTest#createMessage
 ```
 
 where "MessageTest" is the class name and "createMessage" is the method with @Test annotation to run.
+This command is used when every test class has a profile active, for example: @ActiveProfile("test").
+We can indicate a profile dinamically using this command:
+
+```bash
+mvnw test -Dtest=MessageTest#createMessage -P test
+```
+
+where -P test, "test" is the profile name, since we have a test/resources/application-test.properties file. In this app we need
+to have spring.profiles.active=development in main/resources/application.properties file, since this one has database in localhost.
 
 If source code has been changed without re-compiling, use:
 

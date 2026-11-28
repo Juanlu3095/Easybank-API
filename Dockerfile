@@ -10,7 +10,8 @@ COPY . /app/
 
 # Install = validation, compile, tests and generates .jar
 # Package = same as install + copies jar to maven local repository (in your computer)
-RUN ./mvnw clean package -Dmaven.test.skip=true
+# -P testdocker for using test/resources/application-testdocker.properties in tests if we don't use @ActiveProfile in test classes.
+RUN ./mvnw clean package -Ptestdocker
 
 EXPOSE 8080
 

@@ -33,7 +33,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 
 // https://blog.jetbrains.com/idea/2025/04/a-practical-guide-to-testing-spring-controllers-with-mockmvctester/
 @SpringBootTest 
-@ActiveProfiles("test")
+// @ActiveProfiles("test")
 @AutoConfigureMockMvc
 @TestInstance(TestInstance.Lifecycle.PER_CLASS) // Need this to use non-static beforeAll: https://www.baeldung.com/java-beforeall-afterall-non-static
 public class CountryTest {

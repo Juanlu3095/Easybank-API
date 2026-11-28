@@ -164,8 +164,9 @@ public class SecurityConfig {
             ) // Disables sessions
             .authenticationProvider(authProvider)
             .addFilterBefore(this.jwtAuthFilter, UsernamePasswordAuthenticationFilter.class); // Executes the filter when a request is received
-
-            if(this.env.getProperty("BANK.ENVIRONMENT").equals("DEVELOPMENT")){
+            
+            String environment = this.env.getProperty("BANK.ENVIRONMENT");
+            if(environment != null && environment.equals("DEVELOPMENT")){
                 http.authorizeHttpRequests(authRequest ->
                     authRequest
                         .requestMatchers(

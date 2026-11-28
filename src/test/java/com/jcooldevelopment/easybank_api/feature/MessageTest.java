@@ -9,6 +9,7 @@ import java.util.UUID;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,7 +40,8 @@ import com.jcooldevelopment.easybank_api.repository.MessageRepository;
 // http://baeldung.com/spring-boot-testing -> Feature tests with h2, in-memory database
 @SpringBootTest // Searches for main class which has @SpringBootApplication
 @AutoConfigureMockMvc
-@ActiveProfiles("test") // Allows to use application-test.properties configuration
+// https://medium.com/@kalpeshladdha/spring-boot-feature-profile-008e1a670708
+// @ActiveProfiles("test") // Allows to use application-test.properties configuration
 @TestInstance(TestInstance.Lifecycle.PER_CLASS) // Need this to use non-static beforeAll: https://www.baeldung.com/java-beforeall-afterall-non-static
 public class MessageTest {
 
@@ -96,6 +98,8 @@ public class MessageTest {
     }
 
     @Test
+    @Disabled // Disabled since localhost does not work for tests using database in local machine
+    // https://stackoverflow.com/questions/60530318/maven-spring-boot-project-how-to-skip-springboottest
     public void getDatabaseName(){
         assertEquals("jdbc:postgresql://127.0.0.1:5432/easybank_test", db);
     }
