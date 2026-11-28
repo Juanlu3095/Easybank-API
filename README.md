@@ -70,10 +70,16 @@ mvnw clean test -Dtest=MessageTest
 
 ## Deploy
 
-You can compile this project with the maven command:
+You can compile this project, generate .jar file and put in target folder, you can use the maven command:
 
 ```bash
 mvnw package
+```
+
+If you also want to create a maven repository in local for cache or to re-use code in local projects:
+
+```bash
+mvnw install
 ```
 
 If you need to clean the target directory, this command will delete every file in that folder and compile:
@@ -82,10 +88,52 @@ If you need to clean the target directory, this command will delete every file i
 mvnw clean package
 ```
 
+or:
+
+```bash
+mvnw clean install
+```
+
 With this, tests will be executed and if successful, the compiled .jar file will be available in target folder. To execute it:
 
 ```bash
 java -jar target/easybank_api-0.0.1-SNAPSHOT.jar
+```
+
+## Docker
+
+First, Docker Desktop must be on. Then, execute the next command in a terminal from the dockerfile's folder:
+
+```bash
+docker build -t image-name .
+```
+
+where "image-name" is the name of the image you select. "." refers to the actual folder, where the dockerfile is.
+
+Now, you must create the container and add the image you just created:
+
+```bash
+docker run -d --name container-name -p 8080:8081 image-name
+```
+
+where:
+
+- container-name is the name you give to container
+- -p 8080:8081, 8080 is the port you open in your machine and 8081 is the port exposed in dockerfile
+- image-name is the image name from the image to use
+
+To start container service:
+
+```bash
+docker start -a container-name
+```
+
+where container-name is the name of container to start.
+
+To stop the service:
+
+```bash
+docker stop container-name
 ```
 
 ## EER Diagram
