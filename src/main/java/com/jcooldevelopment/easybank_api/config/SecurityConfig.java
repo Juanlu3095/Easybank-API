@@ -41,11 +41,13 @@ public class SecurityConfig {
     // https://docs.spring.io/spring-security/reference/reactive/integrations/cors.html
     // https://www.geeksforgeeks.org/advance-java/spring-security-cors-configuration/
     // https://stackoverflow.com/questions/76682586/allow-cors-with-spring-security-6-1-1-with-authenticated-requests
+    // https://www.javabrahman.com/spring-quick-tips/spring-boot-fix-blocked-by-cors-policy/
     @Bean
     UrlBasedCorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(Arrays.asList("http://localhost:4200"));
         configuration.setAllowedMethods(Arrays.asList("*"));
+        configuration.setAllowedHeaders(Arrays.asList("*"));
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
         return source;
