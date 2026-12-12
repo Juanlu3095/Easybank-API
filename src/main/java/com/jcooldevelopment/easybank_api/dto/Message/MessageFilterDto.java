@@ -1,5 +1,7 @@
 package com.jcooldevelopment.easybank_api.dto.Message;
 
+import com.jcooldevelopment.easybank_api.annotations.PhoneAnnotation;
+
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Min;
 import lombok.AllArgsConstructor;
@@ -25,6 +27,7 @@ public class MessageFilterDto {
     @Email(message = "Email format is not valid.")
     private String email;
 
+    @PhoneAnnotation
     private String phone;
 
     private String message;

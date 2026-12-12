@@ -2,6 +2,8 @@ package com.jcooldevelopment.easybank_api.dto.Message;
 
 import org.hibernate.validator.constraints.Length;
 
+import com.jcooldevelopment.easybank_api.annotations.PhoneAnnotation;
+
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
@@ -26,6 +28,7 @@ public class CreateMessageDto {
     @Length(max=50, message="Email cannot have more than 50 characters.")
     private String email;
 
+    @PhoneAnnotation
     @Length(max=50, message="Phone cannot have more than 50 characters.")
     @NotBlank(message="Phone cannot be blank.")
     private String phone;
