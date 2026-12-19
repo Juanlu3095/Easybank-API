@@ -13,6 +13,7 @@ import lombok.NoArgsConstructor;
 public class LoginDto {
 
     @NotBlank(message = "Usercode cannot be blank.")
+    @Length(min = 10, max = 10, message = "Usercode length must be of {min} characters.")
     private String usercode;
 
     @NotBlank(message = "Password cannot be blank.")

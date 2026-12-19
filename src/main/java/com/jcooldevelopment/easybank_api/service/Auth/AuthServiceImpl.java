@@ -7,7 +7,6 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -15,6 +14,7 @@ import com.jcooldevelopment.easybank_api.contracts.entity.ResetPasswordToken;
 import com.jcooldevelopment.easybank_api.contracts.entity.User;
 import com.jcooldevelopment.easybank_api.contracts.enums.UserRole;
 import com.jcooldevelopment.easybank_api.contracts.enums.UserStatus;
+import com.jcooldevelopment.easybank_api.dto.Auth.AuthenticatedUserWithJwtDto;
 import com.jcooldevelopment.easybank_api.dto.Auth.ChangePasswordDto;
 import com.jcooldevelopment.easybank_api.dto.Auth.LoginDto;
 import com.jcooldevelopment.easybank_api.dto.Auth.RegisterDto;
@@ -67,16 +67,27 @@ public class AuthServiceImpl implements AuthService{
     }
 
     @Override
-    public String login(LoginDto request) {
+    public AuthenticatedUserWithJwtDto login(LoginDto request) {
         int password_max_attempts = Integer.parseInt(this.env.getProperty("BANK.PASSWORD.ATTEMPTS_MAX"));
         try {
             this.authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(request.getUsercode(), request.getPassword()));
-            UserDetails user = this.userRepository.findByUsercode(request.getUsercode())
+            User user = this.userRepository.findByUsercode(request.getUsercode())
                 .orElseThrow(() -> new ResourceNotFoundException("User not found."));
             
             // Delete failed attempts in Redis when correct password is provided
             this.passwordAttemptService.deleteAttempts(request.getUsercode());
-            return this.jwtService.getToken(user);
+            String jwtToken = this.jwtService.getToken(user);
+
+            return new AuthenticatedUserWithJwtDto(
+                user.getName(),
+                user.getSurname(),
+                user.getEmail(),
+                user.getPhone(),
+                user.getRole(),
+                !user.isAccountNonLocked(),
+                user.isEnabled(),
+                jwtToken
+            );
 
         } catch(BadCredentialsException e){
             // Add attempt to Redis

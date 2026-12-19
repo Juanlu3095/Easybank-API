@@ -1,6 +1,7 @@
 package com.jcooldevelopment.easybank_api.service.Auth;
 
 import com.jcooldevelopment.easybank_api.dto.Auth.ChangePasswordDto;
+import com.jcooldevelopment.easybank_api.dto.Auth.AuthenticatedUserWithJwtDto;
 import com.jcooldevelopment.easybank_api.dto.Auth.LoginDto;
 import com.jcooldevelopment.easybank_api.dto.Auth.RegisterDto;
 import com.jcooldevelopment.easybank_api.dto.Auth.ResetPasswordDto;
@@ -8,7 +9,7 @@ import com.jcooldevelopment.easybank_api.exception.IncorrectPasswordException;
 
 public interface AuthService {
 
-    String login (LoginDto request);
+    AuthenticatedUserWithJwtDto login (LoginDto request);
 
     void register (RegisterDto userRegister);
     

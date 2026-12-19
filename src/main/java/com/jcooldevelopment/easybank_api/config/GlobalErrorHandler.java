@@ -29,6 +29,7 @@ import com.jcooldevelopment.easybank_api.exception.EmailAlreadyExistsException;
 import com.jcooldevelopment.easybank_api.exception.EmailCouldNotBeSendException;
 import com.jcooldevelopment.easybank_api.exception.EncryptionException;
 import com.jcooldevelopment.easybank_api.exception.IncorrectPasswordException;
+import com.jcooldevelopment.easybank_api.exception.JwtIsEmptyException;
 import com.jcooldevelopment.easybank_api.exception.NotEnoughBalanceException;
 import com.jcooldevelopment.easybank_api.exception.OperationAuthorizationExpiredException;
 import com.jcooldevelopment.easybank_api.exception.OrdererAndBeneficiaryCannotBeSameException;
@@ -356,6 +357,17 @@ public class GlobalErrorHandler {
 
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(problemDetails);
     } */
+
+    // Message Exception for Login when JWT is empty
+    @ExceptionHandler(JwtIsEmptyException.class)
+    public ResponseEntity<ProblemDetail> handleJwtIsEmptyException (JwtIsEmptyException exception) {
+        ProblemDetail problemDetails = ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE,
+            exception.getMessage());
+        problemDetails.setType(URI.create("https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/500"));
+        problemDetails.setTitle("Login could not be executed");
+
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(problemDetails);
+    }
 
     // Message exception for crypto errors
     @ExceptionHandler(EncryptionException.class)
