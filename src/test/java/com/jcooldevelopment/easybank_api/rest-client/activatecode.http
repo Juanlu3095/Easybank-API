@@ -1,3 +1,3 @@
 ### Activate account from email
-POST http://localhost:8080/api/activate/SICK9972nDDYxXRyYVsavIN49IAMtBdfGqMzwKHGRqf9tñ0sSU8iDuMNPgFD6NS0
+POST http://localhost:8080/api/activate/ykÑBewnñwiEcXpgBftOAW8u1V5x49l3ATYfPKP9oTaW523YPbH1Ñ6R3RyxfdÑHQt
 Content-Type: application/json
