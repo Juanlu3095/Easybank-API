@@ -57,7 +57,7 @@ public class GlobalErrorHandler {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(problemDetails);
     }
 
-    // JWT Exceptions for 401 errors
+    // JWT Exceptions for 401 errors. Modified or secrets or algorythm are not equals.
     @ExceptionHandler(SignatureException.class)
     public ResponseEntity<ProblemDetail> handleSignatureException (SignatureException exception) {
         ProblemDetail problemDetails = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED,
@@ -73,7 +73,7 @@ public class GlobalErrorHandler {
         ProblemDetail problemDetails = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED,
             "Credentials expired.");
         problemDetails.setType(URI.create("https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/401"));
-        problemDetails.setTitle("Credentials expired");
+        problemDetails.setTitle("Expired credentials");
 
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(problemDetails);
     }

@@ -14,6 +14,7 @@ import com.jcooldevelopment.easybank_api.contracts.entity.ResetPasswordToken;
 import com.jcooldevelopment.easybank_api.contracts.entity.User;
 import com.jcooldevelopment.easybank_api.contracts.enums.UserRole;
 import com.jcooldevelopment.easybank_api.contracts.enums.UserStatus;
+import com.jcooldevelopment.easybank_api.dto.Auth.AuthenticatedUserDto;
 import com.jcooldevelopment.easybank_api.dto.Auth.AuthenticatedUserWithJwtDto;
 import com.jcooldevelopment.easybank_api.dto.Auth.ChangePasswordDto;
 import com.jcooldevelopment.easybank_api.dto.Auth.LoginDto;
@@ -31,6 +32,10 @@ import com.jcooldevelopment.easybank_api.service.Jwt.JwtService;
 import com.jcooldevelopment.easybank_api.service.PasswordAttempt.PasswordAttemptService;
 import com.jcooldevelopment.easybank_api.service.ResetPasswordToken.ResetPasswordTokenService;
 import com.jcooldevelopment.easybank_api.utils.EncryptUtils;
+
+import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.security.SignatureException;
+import jakarta.servlet.http.Cookie;
 
 @Service
 public class AuthServiceImpl implements AuthService{
@@ -142,6 +147,30 @@ public class AuthServiceImpl implements AuthService{
         User savedUser = this.userRepository.save(user);
         String activationCode = this.activationCodeService.createCode(savedUser.getId());
         this.emailService.sendMailToEnableUser(usercode, activationCode, user.getEmail());
+    }
+
+    @Override
+    public AuthenticatedUserDto checkCredentials(Cookie jwt){
+        String usercode = this.jwtService.getUsernameFromToken(jwt.getValue());
+        //  Obtain user data from usercode. If does not exist throws an exception with 401 error for invalid JWT (Client has change it)
+        User user = this.userRepository.findByUsercode(usercode)
+            .orElseThrow(() -> new SignatureException("Credentials are not valid."));
+        boolean isJwtValid = this.jwtService.isTokenValid(jwt.getValue(), user);
+
+        // Throw error if JWT is not valid or expired. MUST CREATE THE EXCEPTION LIKE CREDENTIALS NOT VALID 401 FOR EXPIRED TOKEN
+        if(!isJwtValid){
+            throw new ExpiredJwtException(null, null, "Expired credentials."); // Don't need header or claims only message
+        }
+
+        return new AuthenticatedUserDto(
+            user.getName(),
+            user.getSurname(),
+            user.getEmail(),
+            user.getPhone(),
+            user.getRole(),
+            !user.isAccountNonLocked(),
+            user.isEnabled()
+        );
     }
 
     @Override

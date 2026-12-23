@@ -15,12 +15,17 @@ import com.jcooldevelopment.easybank_api.exception.JwtIsEmptyException;
 import com.jcooldevelopment.easybank_api.mapper.AuthMapper;
 import com.jcooldevelopment.easybank_api.service.Auth.AuthService;
 
+import io.jsonwebtoken.security.SignatureException;
 import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 
+import java.util.Arrays;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -65,7 +70,22 @@ public class AuthController {
     public ResponseEntity<Apiresponse<Void>> register(@Valid @RequestBody RegisterDto userRegister) {
         this.authService.register(userRegister);
         return ResponseEntity.status(HttpStatus.CREATED).body(new Apiresponse<>("Register successful.", null));
-        
+    }
+
+    @GetMapping("/login")
+    public ResponseEntity<Apiresponse<AuthenticatedUserDto>> checkLoginStatusAndRole(HttpServletRequest request){
+        // Angular sends cookie with JWT. Retrieve cookie and if not exists throws 401 error
+        // https://stackoverflow.com/questions/62071201/filter-array-of-cookies-for-a-specific-cookie-and-get-value-of-a-specific-cookie
+        // https://www.baeldung.com/java-servlet-cookies-session
+        Cookie jwt = Arrays.stream(request.getCookies())
+            .filter(cookie -> "_easy_tk".equals(cookie.getName()))
+            .findFirst()
+            .orElseThrow(() -> new SignatureException("Credentials not valid."));
+
+        // Spring boot validates it and returns error if user is not, and role if is logged
+        AuthenticatedUserDto userData = this.authService.checkCredentials(jwt);
+        return ResponseEntity.status(HttpStatus.OK)
+            .body(new Apiresponse<AuthenticatedUserDto>("User's credentials validated.", userData));
     }
 
     @PostMapping("/change-password")
