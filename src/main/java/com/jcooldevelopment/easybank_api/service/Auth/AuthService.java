@@ -8,8 +8,6 @@ import com.jcooldevelopment.easybank_api.dto.Auth.RegisterDto;
 import com.jcooldevelopment.easybank_api.dto.Auth.ResetPasswordDto;
 import com.jcooldevelopment.easybank_api.exception.IncorrectPasswordException;
 
-import jakarta.servlet.http.Cookie;
-
 public interface AuthService {
 
     AuthenticatedUserWithJwtDto login (LoginDto request);
@@ -22,7 +20,7 @@ public interface AuthService {
      * @return AuthenticatedUserDto - The user's data.
      * @throws SignatureException If JWT is not valid.
      */
-    AuthenticatedUserDto checkCredentials(Cookie jwt);
+    AuthenticatedUserDto checkCredentials(String jwt);
     
     /**
      * Allows change update password. Credentials are needed. User data is in SecurityContextHolder.

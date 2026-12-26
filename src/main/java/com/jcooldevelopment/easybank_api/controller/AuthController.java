@@ -15,16 +15,14 @@ import com.jcooldevelopment.easybank_api.exception.JwtIsEmptyException;
 import com.jcooldevelopment.easybank_api.mapper.AuthMapper;
 import com.jcooldevelopment.easybank_api.service.Auth.AuthService;
 
-import io.jsonwebtoken.security.SignatureException;
 import jakarta.servlet.http.Cookie;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 
-import java.util.Arrays;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -56,10 +54,10 @@ public class AuthController {
         // Create cookie from Spring Boot
         // https://medium.com/@dasbabai2017/managing-cookies-in-spring-boot-a-practical-guide-with-code-ae7ec37d918f
         Cookie jwtCookie = new Cookie("_easy_tk", userWithJwt.jwt());
-        jwtCookie.setHttpOnly(true); // 
+        jwtCookie.setHttpOnly(true); // Makes cookie not accesible by Javascript
         jwtCookie.setMaxAge(60*30); // Cookie lifetime 30 minutes
         jwtCookie.setSecure(false); // True if only HTTPS for production
-        jwtCookie.setPath("/");
+        jwtCookie.setPath("/"); // Cookie send to all endpoints
         response.addCookie(jwtCookie);
 
         return ResponseEntity.status(HttpStatus.OK)
@@ -73,17 +71,25 @@ public class AuthController {
     }
 
     @GetMapping("/login")
-    public ResponseEntity<Apiresponse<AuthenticatedUserDto>> checkLoginStatusAndRole(HttpServletRequest request){
+    public ResponseEntity<Apiresponse<AuthenticatedUserDto>> checkLoginStatusAndRole(
+        @CookieValue(value = "_easy_tk", required = false) String jwtCookie
+        // HttpServletRequest request // Needed if class Cookie is used above
+    ){
+        if(jwtCookie == null || jwtCookie.isBlank()) {
+            throw new BadCredentialsException("User did not provide any credential.");
+        }
         // Angular sends cookie with JWT. Retrieve cookie and if not exists throws 401 error
         // https://stackoverflow.com/questions/62071201/filter-array-of-cookies-for-a-specific-cookie-and-get-value-of-a-specific-cookie
         // https://www.baeldung.com/java-servlet-cookies-session
-        Cookie jwt = Arrays.stream(request.getCookies())
+        // This is another way to get cookie. Remember to use jwt.getValue() in checkCredentials from authService:
+        /* Cookie jwt = Arrays.stream(request.getCookies())
             .filter(cookie -> "_easy_tk".equals(cookie.getName()))
             .findFirst()
             .orElseThrow(() -> new SignatureException("Credentials not valid."));
+        */
 
         // Spring boot validates it and returns error if user is not, and role if is logged
-        AuthenticatedUserDto userData = this.authService.checkCredentials(jwt);
+        AuthenticatedUserDto userData = this.authService.checkCredentials(jwtCookie);
         return ResponseEntity.status(HttpStatus.OK)
             .body(new Apiresponse<AuthenticatedUserDto>("User's credentials validated.", userData));
     }

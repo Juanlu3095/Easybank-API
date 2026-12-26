@@ -35,7 +35,6 @@ import com.jcooldevelopment.easybank_api.utils.EncryptUtils;
 
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.security.SignatureException;
-import jakarta.servlet.http.Cookie;
 
 @Service
 public class AuthServiceImpl implements AuthService{
@@ -150,14 +149,14 @@ public class AuthServiceImpl implements AuthService{
     }
 
     @Override
-    public AuthenticatedUserDto checkCredentials(Cookie jwt){
-        String usercode = this.jwtService.getUsernameFromToken(jwt.getValue());
+    public AuthenticatedUserDto checkCredentials(String jwt){
+        String usercode = this.jwtService.getUsernameFromToken(jwt);
         //  Obtain user data from usercode. If does not exist throws an exception with 401 error for invalid JWT (Client has change it)
         User user = this.userRepository.findByUsercode(usercode)
             .orElseThrow(() -> new SignatureException("Credentials are not valid."));
-        boolean isJwtValid = this.jwtService.isTokenValid(jwt.getValue(), user);
+        boolean isJwtValid = this.jwtService.isTokenValid(jwt, user);
 
-        // Throw error if JWT is not valid or expired. MUST CREATE THE EXCEPTION LIKE CREDENTIALS NOT VALID 401 FOR EXPIRED TOKEN
+        // Throw error if JWT is not valid or expired.
         if(!isJwtValid){
             throw new ExpiredJwtException(null, null, "Expired credentials."); // Don't need header or claims only message
         }

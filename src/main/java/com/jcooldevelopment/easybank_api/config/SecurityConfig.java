@@ -74,6 +74,10 @@ public class SecurityConfig {
                 authRequest
 
                     /* PUBLIC ENDPOINTS */
+                    .requestMatchers(HttpMethod.GET,
+                        "/api/auth/login"
+                    ).permitAll()
+
                     .requestMatchers(HttpMethod.POST,
                         // Activation code
                         "/api/activate/**",
